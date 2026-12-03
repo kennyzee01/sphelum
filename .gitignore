@@ -1,0 +1,15 @@
+node_modules
+dist
+.env.local
+.env.*.local
+*.tsbuildinfo
+# Temporary local admin data (server/adminDev.ts)
+.cms-local
+# Temporary on-device diagnostics (src/debug/diag.ts)
+.diag
+# Environment and secrets: only the empty template is shared
+.env
+.env.*
+!.env.example
+*.pem
+*.key

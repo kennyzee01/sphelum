@@ -1,0 +1,1394 @@
+/* =========================================================================
+   The case study journey
+   The environment is playful; the presentation is sophisticated. Sprites come
+   from the hero's atlas as CSS custom properties (runner.ts: applySprites), at
+   one whole-number pixel scale: --tile is a 16px art tile on screen.
+   ========================================================================= */
+
+.journey {
+  --tile: 32px;
+  --vw: 100vw;
+  position: relative;
+  background: var(--color-night);
+  color: var(--color-paper);
+}
+
+/* The character's perch is borrowed while he is on his travels. */
+.wall-closing[data-away] .wall-closing__hero {
+  visibility: hidden;
+}
+
+.journey-hud__levels {
+  padding: 0;
+  list-style: none;
+}
+
+.journey__pipe,
+.journey-case__block,
+.journey-case__coin,
+.journey__ground,
+.journey__runner,
+.journey-rail__ground,
+.journey-rail__runner,
+.journey-case__visual::after {
+  image-rendering: pixelated;
+}
+
+/* ------------------------------------------------------------- pinned */
+
+.journey--pinned {
+  /* Height (the scroll runway) is set by PinnedJourney. */
+  height: 400svh;
+}
+
+.journey__viewport {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  /* clip, not hidden: focus can't scroll it sideways behind the camera's back. */
+  overflow: clip;
+  overflow-anchor: none;
+}
+
+.journey__track {
+  position: relative;
+  display: flex;
+  width: max-content;
+  height: 100%;
+  will-change: transform;
+}
+
+.journey__panel {
+  position: relative;
+  flex: none;
+  width: var(--vw);
+  height: 100%;
+}
+
+.journey__panel--closing {
+  display: grid;
+  align-content: center;
+}
+
+.journey__closing {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter-x);
+}
+
+.journey .wall-closing {
+  margin-top: 0;
+}
+
+.journey__panel--finish {
+  width: var(--vw);
+}
+
+/* ------------------------------------------------------- world clear */
+
+/* The words share the levels' baseline, six tiles up; the pole stands at 62%, and the
+   pipe down to the power-ups at 92%. */
+.journey-clear {
+  position: absolute;
+  left: var(--gutter-x);
+  bottom: calc(var(--tile) * 6 + 6px);
+  display: grid;
+  justify-items: start;
+}
+
+.journey-clear__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: rgba(245, 243, 236, 0.55);
+}
+
+.journey-clear__eyebrow::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--accent-tetris-yellow);
+  box-shadow:
+    inset -2px -2px 0 rgba(107, 47, 11, 0.35),
+    inset 2px 2px 0 rgba(255, 255, 255, 0.4);
+}
+
+.journey-clear__title {
+  display: grid;
+  margin-top: var(--space-5);
+  font-family: var(--font-display);
+  font-stretch: 112.5%;
+  font-size: min(8.5rem, 8vw, 17svh);
+  line-height: 0.86;
+  color: transparent;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.15 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #fbf7ee 0%, #efe6d4 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  filter: drop-shadow(0.014em 0.014em 0 #2b2a25) drop-shadow(0.014em 0.014em 0 #2b2a25);
+}
+
+.journey-clear__title span {
+  padding-bottom: 0.04em;
+}
+
+.journey-clear__title span + span {
+  padding-left: 0.9em;
+}
+
+.journey-clear__levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-8);
+  padding: 0;
+  list-style: none;
+}
+
+.journey-clear__levels li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: rgba(245, 243, 236, 0.4);
+  transition: color var(--duration-base) var(--ease-out);
+  transition-delay: calc(0.5s + var(--i) * 90ms);
+}
+
+.journey-clear__pip {
+  width: 12px;
+  height: 12px;
+  box-shadow: inset 0 0 0 2px rgba(245, 243, 236, 0.3);
+  transition:
+    background var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    scale var(--duration-base) var(--ease-emphasis);
+  transition-delay: inherit;
+}
+
+.journey-clear__next {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  color: rgba(245, 243, 236, 0.55);
+}
+
+.journey-clear__next svg {
+  color: var(--accent-tetris-yellow);
+}
+
+/* Before the clear: the title waits below, the cue and levels unlit. */
+.journey-clear__title,
+.journey-clear__next {
+  opacity: 0;
+  translate: 0 24px;
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    translate var(--duration-slow) var(--ease-out);
+}
+
+.journey-clear__next {
+  transition-delay: 1.2s;
+}
+
+[data-clear] .journey-clear__title,
+[data-clear] .journey-clear__next {
+  opacity: 1;
+  translate: 0 0;
+}
+
+[data-clear] .journey-clear__title {
+  transition-delay: 0.15s;
+}
+
+[data-clear] .journey-clear__next svg {
+  animation: journey-cue-down 1.6s var(--ease-in-out) 2s infinite;
+}
+
+@keyframes journey-cue-down {
+  50% {
+    translate: 0 3px;
+  }
+}
+
+[data-clear] .journey-clear__levels li {
+  color: var(--color-paper);
+}
+
+[data-clear] .journey-clear__pip {
+  background: var(--case-accent);
+  box-shadow:
+    inset -2px -2px 0 rgba(0, 0, 0, 0.3),
+    inset 2px 2px 0 rgba(255, 255, 255, 0.25);
+  scale: 1.15;
+}
+
+/* Back down the course, it resets at once. */
+.journey-clear__levels li,
+.journey-clear__pip {
+  transition-delay: 0s;
+}
+
+[data-clear] .journey-clear__levels li {
+  transition-delay: calc(0.5s + var(--i) * 90ms);
+}
+
+[data-clear] .journey-clear__pip {
+  transition-delay: inherit;
+}
+
+/* The ball on the pole flashes once, and three small fireworks go off above it. */
+[data-clear] .journey-pole::before {
+  animation: journey-pole-flash 0.9s steps(2, jump-none) 2;
+}
+
+@keyframes journey-pole-flash {
+  50% {
+    background: var(--accent-tetris-yellow);
+    box-shadow: inset -3px -3px 0 #a8891a, 0 0 18px rgba(244, 216, 75, 0.6);
+  }
+}
+
+.journey-fireworks {
+  position: absolute;
+  left: calc(var(--vw) * 0.62);
+  bottom: calc(var(--tile) * 3 + 52svh);
+  pointer-events: none;
+}
+
+.journey-fireworks__burst {
+  position: absolute;
+}
+
+.journey-fireworks__burst:nth-child(1) {
+  left: calc(var(--tile) * -3);
+  bottom: calc(var(--tile) * 2.5);
+  --spark: var(--accent-tetris-yellow);
+  --delay: 0.35s;
+}
+
+.journey-fireworks__burst:nth-child(2) {
+  left: calc(var(--tile) * 3.5);
+  bottom: calc(var(--tile) * 4);
+  --spark: var(--color-paper);
+  --delay: 0.8s;
+}
+
+.journey-fireworks__burst:nth-child(3) {
+  left: calc(var(--tile) * 0.5);
+  bottom: calc(var(--tile) * 6);
+  --spark: var(--accent-mario-red);
+  --delay: 1.25s;
+}
+
+.journey-fireworks__burst span {
+  position: absolute;
+  width: calc(var(--tile) * 0.25);
+  height: calc(var(--tile) * 0.25);
+  margin: calc(var(--tile) * -0.125);
+  background: var(--spark);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--spark) 60%, transparent);
+  rotate: var(--a);
+  opacity: 0;
+}
+
+[data-clear] .journey-fireworks__burst span {
+  animation: journey-spark 0.9s var(--ease-out) var(--delay) both;
+}
+
+@keyframes journey-spark {
+  0% {
+    transform: translateY(0) scale(1.4);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(var(--tile) * -2.2)) scale(0.5);
+    opacity: 0;
+  }
+}
+
+/* The way down to the power-ups. */
+.journey__pipe.journey__pipe--exit {
+  left: calc(var(--vw) * 0.92 - var(--tile));
+}
+
+/* Distant hills on the last screen, barely there, so the course ends in a landscape. */
+.journey__panel--finish::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--tile) * 2);
+  height: calc(var(--tile) * 2.5);
+  background: var(--sprite-ridge) left bottom / calc(var(--tile) * 16) 100% repeat-x;
+  opacity: 0.08;
+  image-rendering: pixelated;
+}
+
+/* The ground begins where the statement ends: the first thing he lands on. */
+.journey__ground {
+  position: absolute;
+  left: var(--vw);
+  right: 0;
+  bottom: 0;
+  height: calc(var(--tile) * 2);
+  background: var(--sprite-ground) left top / var(--tile) var(--tile) repeat;
+  filter: brightness(0.82) saturate(0.9);
+}
+
+.journey__runner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------- HUD */
+
+.journey-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  height: var(--header-height);
+  padding-inline: var(--gutter-x);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  letter-spacing: var(--tracking-meta);
+  text-transform: uppercase;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    visibility 0s linear var(--duration-base);
+}
+
+.journey-hud[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.journey-hud__world span:first-child {
+  color: rgba(245, 243, 236, 0.5);
+}
+
+.journey-hud__name {
+  color: rgba(245, 243, 236, 0.5);
+}
+
+.journey-hud__levels {
+  display: flex;
+  gap: 2px;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    visibility 0s linear 0s;
+}
+
+/* On the title screen the level select is the map itself. */
+.journey-hud[data-map] .journey-hud__levels {
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s, var(--duration-base);
+}
+
+.journey-hud__level {
+  min-width: 44px;
+  height: 30px;
+  padding: 0 var(--space-2);
+  border: 1px solid rgba(245, 243, 236, 0.22);
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: rgba(245, 243, 236, 0.6);
+  font: inherit;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.journey-hud__level:hover {
+  color: var(--color-paper);
+  border-color: rgba(245, 243, 236, 0.5);
+}
+
+.journey-hud__level[data-cleared] {
+  color: var(--color-paper);
+  background: rgba(245, 243, 236, 0.08);
+}
+
+.journey-hud__level[aria-current] {
+  border-color: var(--accent-tetris-yellow);
+  background: var(--accent-tetris-yellow);
+  color: var(--color-ink);
+}
+
+.journey-hud__level:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------- the title */
+
+/* "Selected / work": the second line steps in, and the count sits in the space it leaves. */
+.journey-intro {
+  --title-size: min(9.5rem, calc((100vw - var(--gutter-x) * 2) / 5.3), 19svh);
+  position: relative;
+}
+
+.journey-intro__title {
+  display: grid;
+  justify-items: start;
+  font-family: var(--font-display);
+  font-stretch: 112.5%;
+  font-weight: 400;
+  font-size: var(--title-size);
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  /* The paper ink shared with the Wall of Fame's name. */
+  color: transparent;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.15 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #fbf7ee 0%, #efe6d4 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  filter: drop-shadow(0.014em 0.014em 0 #2b2a25) drop-shadow(0.014em 0.014em 0 #2b2a25);
+}
+
+.journey-intro__title span {
+  padding-bottom: 0.04em;
+}
+
+.journey-intro__title span + span {
+  padding-left: 2.05em;
+}
+
+.journey-intro__meta {
+  position: absolute;
+  left: 0;
+  top: calc(var(--title-size) * 0.86 + var(--title-size) * 0.2);
+  width: calc(var(--title-size) * 1.85);
+  color: rgba(245, 243, 236, 0.55);
+  line-height: 1.6;
+}
+
+.journey-intro__meta::before {
+  content: '';
+  display: block;
+  width: var(--space-6);
+  height: 2px;
+  margin-bottom: var(--space-3);
+  background: var(--accent-tetris-yellow);
+}
+
+/* The cue: set on the title's last baseline, across from it. */
+.journey-intro__cue {
+  position: absolute;
+  right: 0;
+  top: calc(var(--title-size) * 0.86 * 2 - 1.6em);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: rgba(245, 243, 236, 0.55);
+}
+
+.journey-intro__cue svg {
+  color: var(--accent-tetris-yellow);
+  animation: journey-cue 1.6s var(--ease-in-out) infinite;
+}
+
+@keyframes journey-cue {
+  50% {
+    translate: 4px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-intro__cue svg {
+    animation: none;
+  }
+}
+
+/* The level select: six stops on a dotted path, like a world map. */
+.journey-map__levels {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 0;
+  list-style: none;
+}
+
+.journey-map__levels::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  right: calc(100% / 6 - 8px);
+  height: 4px;
+  background: repeating-linear-gradient(90deg, rgba(245, 243, 236, 0.22) 0 4px, transparent 4px 12px);
+}
+
+.journey-map__level {
+  --lift: 0px;
+  display: grid;
+  justify-items: start;
+  width: 100%;
+  padding: 0 var(--space-4) var(--space-2) 0;
+  border: 0;
+  background: none;
+  color: var(--color-paper);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.journey-map__marker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 16px;
+}
+
+.journey-map__node {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  background: var(--color-night);
+  box-shadow: inset 0 0 0 2px rgba(245, 243, 236, 0.4);
+  translate: 0 calc(var(--lift) * -1);
+  transition:
+    translate var(--duration-base) var(--ease-emphasis),
+    background var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+/* Start: the first stop, lit in the ? block's yellow. */
+.journey-map__level[data-start] .journey-map__node {
+  background: var(--accent-tetris-yellow);
+  box-shadow:
+    inset -3px -3px 0 rgba(107, 47, 11, 0.35),
+    inset 3px 3px 0 rgba(255, 255, 255, 0.4),
+    0 0 0 4px rgba(244, 216, 75, 0.16);
+}
+
+.journey-map__start {
+  font-size: 10px;
+  color: var(--accent-tetris-yellow);
+}
+
+.journey-map__number {
+  margin-top: var(--space-5);
+  font-family: var(--font-display);
+  font-stretch: 112.5%;
+  font-size: clamp(1.75rem, 1rem + 1.2vw, 2.5rem);
+  line-height: 1;
+  color: rgba(245, 243, 236, 0.92);
+  translate: 0 calc(var(--lift) * -0.5);
+  transition:
+    translate var(--duration-base) var(--ease-emphasis),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.journey-map__name {
+  margin-top: var(--space-2);
+  font-size: var(--text-small);
+  color: rgba(245, 243, 236, 0.55);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.journey-map__level:hover,
+.journey-map__level:focus-visible {
+  --lift: 4px;
+}
+
+.journey-map__level:hover .journey-map__node,
+.journey-map__level:focus-visible .journey-map__node {
+  background: var(--case-accent);
+  box-shadow:
+    inset -3px -3px 0 rgba(0, 0, 0, 0.3),
+    inset 3px 3px 0 rgba(255, 255, 255, 0.3);
+}
+
+.journey-map__level:hover .journey-map__name,
+.journey-map__level:focus-visible .journey-map__name {
+  color: var(--color-paper);
+}
+
+.journey-map__level:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 6px;
+}
+
+/* Pinned: the title at the top, the map on the level's baseline, room between them. */
+.journey--pinned .journey-intro {
+  position: absolute;
+  left: var(--gutter-x);
+  right: var(--gutter-x);
+  top: calc(var(--header-height) + var(--space-6));
+  bottom: calc(var(--tile) * 6);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+/* ------------------------------------------------------------- a level */
+
+.journey-case {
+  --plate-depth: 6px;
+  position: relative;
+}
+
+.journey-case__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.journey-case__level {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: var(--tracking-meta);
+  text-transform: uppercase;
+  color: rgba(245, 243, 236, 0.5);
+}
+
+/* Level tag: a small block in the project's own colour. */
+.journey-case__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-paper);
+}
+
+.journey-case__tag::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--case-accent);
+  box-shadow:
+    inset -2px -2px 0 rgba(0, 0, 0, 0.3),
+    inset 2px 2px 0 rgba(255, 255, 255, 0.25);
+}
+
+.journey-case__tag::after {
+  content: '/';
+  margin-left: var(--space-1);
+  color: rgba(245, 243, 236, 0.3);
+}
+
+.journey-case__name {
+  margin-top: var(--space-4);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: min(clamp(3rem, 1rem + 4vw, 6rem), 10.5svh);
+  line-height: 0.9;
+  color: var(--color-paper);
+}
+
+.journey-case__tagline {
+  margin-top: var(--space-5);
+  max-width: 20ch;
+  font-size: min(clamp(1.375rem, 1rem + 0.9vw, 1.875rem), 3.8svh);
+  font-weight: var(--weight-medium);
+  line-height: 1.12;
+  letter-spacing: var(--tracking-title);
+  color: rgba(245, 243, 236, 0.5);
+  text-wrap: balance;
+}
+
+.journey-case__tagline em {
+  font-style: normal;
+  color: var(--color-paper);
+}
+
+.journey-case__intro {
+  margin-top: var(--space-4);
+  max-width: 38ch;
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: rgba(245, 243, 236, 0.66);
+  text-wrap: pretty;
+}
+
+/* Facts: a quiet label column and the values, no rules. */
+.journey-case__facts {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  max-width: 38ch;
+}
+
+.journey-case__facts div {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.journey-case__facts dt {
+  padding-top: 0.2em;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: var(--tracking-meta);
+  text-transform: uppercase;
+  color: rgba(245, 243, 236, 0.4);
+}
+
+.journey-case__facts dd {
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(245, 243, 236, 0.82);
+}
+
+/* The CTA: a block with the arrow set into it as its own key. */
+.journey-cta {
+  --face: var(--color-paper);
+  --edge: #b7b1a0;
+  --lift: 0px;
+  display: inline-flex;
+  align-items: stretch;
+  min-height: 52px;
+  margin-top: var(--space-8);
+  border-radius: var(--radius-xs);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 55%),
+    var(--face);
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.005em;
+  line-height: 1;
+  text-decoration: none;
+  translate: 0 calc(var(--lift) * -1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 calc(var(--plate-depth) + var(--lift)) 0 var(--edge),
+    0 calc(var(--plate-depth) + var(--lift) + 14px) 24px -12px rgba(0, 0, 0, 0.6);
+  transition:
+    translate var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.journey-cta__label {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-6) 0 var(--space-5);
+}
+
+.journey-cta__key {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  margin: 5px 5px 5px 0;
+  border-radius: 1px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.45);
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.journey-cta__key svg {
+  transition: translate var(--duration-base) var(--ease-emphasis);
+}
+
+.journey-cta:hover {
+  --lift: 2px;
+}
+
+.journey-cta:hover .journey-cta__key {
+  background: var(--accent-tetris-yellow);
+  color: var(--color-ink);
+  box-shadow: inset 0 -3px 0 rgba(107, 47, 11, 0.35);
+}
+
+.journey-cta:hover .journey-cta__key svg {
+  translate: 2px 0;
+}
+
+/* Pressed: the face travels the full depth of its edge, like a physical key. */
+.journey-cta:active {
+  --lift: calc(var(--plate-depth) * -1);
+  transition-duration: var(--duration-instant);
+}
+
+.journey-cta:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+/* The work: on a raised plate at its own proportions, with a haze of the project's colour. */
+.journey-case__visual {
+  position: relative;
+  margin: 0;
+  isolation: isolate;
+}
+
+.journey-case__visual::before {
+  content: '';
+  position: absolute;
+  inset: -14% -8% -6%;
+  z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--case-accent) 20%, transparent), transparent);
+  pointer-events: none;
+}
+
+.journey-case__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.journey-case__link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.1em;
+}
+
+.journey-case__plate {
+  display: block;
+  padding: clamp(6px, 0.5vw, 10px);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, #252621, #1b1c19);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(245, 243, 236, 0.07),
+    0 var(--plate-depth) 0 #0a0a09,
+    0 50px 90px -40px rgba(0, 0, 0, 0.95);
+}
+
+.journey-case__plate {
+  transition: translate var(--duration-base) var(--ease-out);
+}
+
+.journey-case__plate:hover {
+  translate: 0 -4px;
+}
+
+.journey-case__plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--ratio);
+  border-radius: var(--radius-xs);
+  background: #1b1c19;
+}
+
+/* Pinned: the words in a column on the left, the work on the right. Both stand on one
+   baseline, six tiles up: the words clear of his ? block, the work on a ledge of bricks. */
+.journey--pinned .journey-case {
+  --case-top: calc(var(--header-height) + var(--space-8));
+  --case-base: calc(var(--tile) * 6 + var(--plate-depth));
+  --case-text-w: clamp(19rem, 27vw, 32rem);
+  --case-gap: clamp(2.5rem, 5vw, 6rem);
+  width: 100%;
+  height: 100%;
+}
+
+.journey--pinned .journey-case__text {
+  position: absolute;
+  left: var(--gutter-x);
+  top: var(--case-top);
+  bottom: var(--case-base);
+  width: var(--case-text-w);
+  justify-content: flex-end;
+  z-index: 2;
+}
+
+/* Short screens: the same column, set tighter, so it never climbs under the HUD. */
+@media (max-height: 860px) {
+  .journey--pinned .journey-case {
+    --case-top: calc(var(--header-height) + var(--space-3));
+  }
+
+  .journey--pinned .journey-case__name {
+    margin-top: var(--space-3);
+    font-size: min(clamp(2.5rem, 1rem + 4vw, 6rem), 9svh);
+  }
+
+  .journey--pinned .journey-case__tagline {
+    margin-top: var(--space-3);
+    font-size: min(clamp(1.25rem, 1rem + 0.9vw, 1.875rem), 3.4svh);
+  }
+
+  .journey--pinned .journey-case__intro {
+    margin-top: var(--space-3);
+    font-size: 14px;
+  }
+
+  .journey--pinned .journey-case__facts {
+    gap: var(--space-1);
+    margin-top: var(--space-4);
+  }
+
+  .journey--pinned .journey-cta {
+    min-height: 46px;
+    margin-top: var(--space-5);
+  }
+}
+
+/* Large displays: the column grows with the work, so the two stay in proportion. */
+@media (min-width: 1920px) and (min-height: 1000px) {
+  .journey--pinned .journey-case {
+    --case-text-w: clamp(32rem, 26vw, 42rem);
+  }
+
+  .journey--pinned .journey-case__level {
+    font-size: 13px;
+  }
+
+  .journey--pinned .journey-case__name {
+    font-size: min(8rem, 11svh);
+  }
+
+  .journey--pinned .journey-case__tagline {
+    font-size: 2.5rem;
+  }
+
+  .journey--pinned .journey-case__intro {
+    font-size: 1.25rem;
+  }
+
+  .journey--pinned .journey-case__facts div {
+    grid-template-columns: 7rem minmax(0, 1fr);
+  }
+
+  .journey--pinned .journey-case__facts dt {
+    font-size: 12px;
+  }
+
+  .journey--pinned .journey-case__facts dd {
+    font-size: 16px;
+  }
+
+  .journey--pinned .journey-cta {
+    min-height: 60px;
+    font-size: 17px;
+  }
+
+  .journey--pinned .journey-cta__key {
+    width: 50px;
+  }
+}
+
+/* Shortest: a wider column, so the words wrap onto fewer lines. */
+@media (max-height: 680px) {
+  .journey--pinned .journey-case {
+    --case-text-w: clamp(22rem, 33vw, 32rem);
+  }
+
+  .journey--pinned .journey-case__tagline {
+    max-width: none;
+  }
+
+  .journey--pinned .journey-case__intro,
+  .journey--pinned .journey-case__facts {
+    max-width: none;
+  }
+}
+
+.journey--pinned .journey-case__visual {
+  position: absolute;
+  right: var(--gutter-x);
+  bottom: var(--case-base);
+  width: min(
+    calc(var(--vw) - var(--gutter-x) * 2 - var(--case-text-w) - var(--case-gap)),
+    calc(var(--vw) * 0.62),
+    calc((100svh - var(--case-top) - var(--case-base) - 20px) * var(--ratio) + 20px)
+  );
+  z-index: 1;
+}
+
+.journey--pinned .journey-case__visual::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + var(--plate-depth));
+  left: 50%;
+  width: 76%;
+  width: round(down, 76%, var(--tile));
+  height: var(--tile);
+  translate: -50% 0;
+  background: var(--sprite-brick) left top / var(--tile) var(--tile) repeat-x;
+  filter: brightness(0.72);
+}
+
+/* Each screen's pipe stands just ahead of him: the next thing he jumps. */
+.journey__pipe {
+  position: absolute;
+  left: calc(var(--runner-x) + var(--tile) * 4);
+  bottom: calc(var(--tile) * 2);
+  width: calc(var(--tile) * 2);
+  height: calc(var(--tile) * 2);
+  background: var(--sprite-pipe) center / 100% 100% no-repeat;
+  filter: brightness(0.85);
+}
+
+/* His ? block hangs over his spot, just within reach of a small hop. */
+.journey-case__block {
+  position: absolute;
+  left: var(--runner-x);
+  bottom: calc(var(--tile) * 4.5);
+  width: var(--tile);
+  height: var(--tile);
+  background: var(--sprite-question) center / 100% 100% no-repeat;
+  z-index: 2;
+}
+
+.journey-case__block[data-used] {
+  background-image: var(--sprite-used);
+}
+
+.journey-case__coin {
+  position: absolute;
+  left: calc(var(--runner-x) + var(--tile) * 0.25);
+  bottom: calc(var(--tile) * 5.5);
+  width: calc(var(--tile) * 0.5);
+  height: calc(var(--tile) * 0.875);
+  background: var(--sprite-coin) center / 100% 100% no-repeat;
+  visibility: hidden;
+  z-index: 1;
+}
+
+/* ------------------------------------------------------------ finish */
+
+.journey-pole {
+  position: absolute;
+  left: calc(var(--vw) * 0.62);
+  bottom: calc(var(--tile) * 3);
+  width: calc(var(--tile) * 0.1875);
+  height: 52svh;
+  background: linear-gradient(90deg, #4f8f3a 0 40%, #9ad06a 40%);
+}
+
+/* The ball on top and the block it stands on. */
+.journey-pole::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: calc(var(--tile) * 0.5);
+  height: calc(var(--tile) * 0.5);
+  translate: -50% 0;
+  border-radius: 50%;
+  background: #9ad06a;
+  box-shadow: inset -3px -3px 0 #4f8f3a;
+}
+
+.journey-pole::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: var(--tile);
+  height: var(--tile);
+  translate: -50% 0;
+  background: var(--sprite-used) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.journey-pole__flag {
+  position: absolute;
+  top: calc(var(--tile) * 0.25);
+  right: 100%;
+  width: calc(var(--tile) * 1.25);
+  height: var(--tile);
+  background: var(--color-paper);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+
+/* ------------------------------------------------------------- rail */
+
+.journey--rail {
+  padding-bottom: var(--space-20);
+}
+
+.journey--rail .journey__closing {
+  padding-top: var(--space-12);
+}
+
+.journey__rail-head {
+  max-width: var(--container-max);
+  margin: var(--space-32) auto 0;
+  padding-inline: var(--gutter-x);
+}
+
+.journey-rail {
+  display: flex;
+  gap: var(--space-6);
+  margin-top: var(--space-10);
+  /* Sent here from elsewhere, the work lands clear of the navigation bar. */
+  scroll-margin-top: calc(var(--header-height) + var(--space-4));
+  padding-inline: var(--gutter-x);
+  scroll-padding-inline: var(--gutter-x);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.journey-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.journey-rail:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.journey-rail .journey-case {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: min(86vw, 34rem);
+  scroll-snap-align: start;
+}
+
+/* Each work keeps its proportions, set on a shared baseline so the words line up. */
+.journey-rail .journey-case__visual {
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  /* The tallest work (3:2) plus its plate. */
+  aspect-ratio: 10 / 7;
+  margin-bottom: var(--space-8);
+}
+
+.journey-rail__ground {
+  position: relative;
+  height: calc(var(--tile) * 2);
+  margin-top: var(--space-10);
+  background: var(--sprite-ground) left bottom / var(--tile) var(--tile) repeat-x;
+  filter: brightness(0.82) saturate(0.9);
+}
+
+.journey-rail__path {
+  position: absolute;
+  left: var(--gutter-x);
+  right: var(--gutter-x);
+  bottom: var(--tile);
+  height: var(--tile);
+}
+
+.journey-rail__runner {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+}
+
+.journey-rail__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-width: var(--container-max);
+  margin: var(--space-6) auto 0;
+  padding-inline: var(--gutter-x);
+}
+
+.journey-rail__count {
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  letter-spacing: var(--tracking-meta);
+  text-transform: uppercase;
+}
+
+.journey-rail__count span {
+  color: rgba(245, 243, 236, 0.5);
+}
+
+/* Keycaps, as in the hero's pad. */
+.journey-rail__step {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: 0 4px 0 #b7b1a0;
+  cursor: pointer;
+  transition: translate var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.journey-rail__step:hover:not(:disabled) {
+  translate: 0 -1px;
+  box-shadow: 0 5px 0 #b7b1a0;
+}
+
+.journey-rail__step:active:not(:disabled) {
+  translate: 0 4px;
+  box-shadow: 0 0 0 #b7b1a0;
+  transition-duration: var(--duration-instant);
+}
+
+.journey-rail__step:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.journey-rail__step:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-rail__step {
+    transition: none;
+  }
+}
+
+/* ===================================================================== phones
+
+   One level at a time, edge to edge: the work large on its plate, then the words in a
+   clear order (a quiet identifier, the name, a two-line statement, one line of context),
+   the facts as a compact ledger and the CTA a key at its own width. Below it, the
+   level's own floor: the two step keys stand on the bricks at either end and the
+   character walks between them as the levels pass, the level count above his head.
+   Larger screens keep the rail as it was. */
+@media (max-width: 639px) {
+  .journey__rail-head {
+    margin-top: var(--space-20);
+  }
+
+  .journey-rail {
+    /* Each level fills the frame; the next waits fully off-screen, never half in view. */
+    gap: calc(var(--gutter-x) * 2);
+    margin-top: var(--space-8);
+  }
+
+  .journey-rail .journey-case {
+    width: 100%;
+  }
+
+  .journey-rail .journey-case__visual {
+    margin-bottom: var(--space-8);
+  }
+
+  /* The identifier: one quiet line under the work. The level's colour is its only spark,
+     so it marks the game without competing with the name. */
+  .journey-case__level {
+    gap: var(--space-1) var(--space-2);
+    font-size: 10px;
+    color: rgba(245, 243, 236, 0.4);
+  }
+
+  .journey-case__tag {
+    color: rgba(245, 243, 236, 0.62);
+  }
+
+  .journey-case__tag::before {
+    width: 8px;
+    height: 8px;
+  }
+
+  /* The name leads the words. */
+  .journey-case__name {
+    margin-top: var(--space-3);
+    font-size: clamp(3rem, 15vw, 4rem);
+  }
+
+  /* The statement, set as two lines: the accent words always take the second. */
+  .journey-case__tagline {
+    margin-top: var(--space-5);
+    max-width: none;
+    font-size: clamp(1.375rem, 6.4vw, 1.75rem);
+    line-height: 1.1;
+  }
+
+  .journey-case__tagline em {
+    display: block;
+  }
+
+  /* Context: a step quieter than the statement. */
+  .journey-case__intro {
+    margin-top: var(--space-4);
+    max-width: 34ch;
+    font-size: 14px;
+    color: rgba(245, 243, 236, 0.56);
+  }
+
+  /* Facts: a ledger of short rows, labels in one column, under a single hairline. */
+  .journey-case__facts {
+    align-self: stretch;
+    max-width: none;
+    margin-top: var(--space-6);
+    padding-top: var(--space-5);
+    border-top: 1px solid rgba(245, 243, 236, 0.1);
+  }
+
+  .journey-case__facts div {
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+  }
+
+  /* A role that runs to two lines splits evenly rather than leaving one word behind. */
+  .journey-case__facts dd {
+    text-wrap: balance;
+  }
+
+  /* The key at its own width, not a form bar: still a full thumb's height to tap. */
+  .journey-cta {
+    min-height: 48px;
+    margin-top: var(--space-8);
+    font-size: 14px;
+  }
+
+  .journey-cta__key {
+    width: 38px;
+  }
+
+  /* The floor: bricks, with a band of air above them for the keys and the character. */
+  .journey-rail__ground {
+    --band: 60px;
+    height: calc(var(--tile) + var(--band));
+    margin-top: var(--space-8);
+  }
+
+  .journey-rail__path {
+    left: calc(var(--gutter-x) + 56px);
+    right: calc(var(--gutter-x) + 56px);
+    height: var(--band);
+  }
+
+  .journey-rail__controls {
+    position: relative;
+    align-items: flex-end;
+    height: 60px;
+    margin-top: calc(-1 * (var(--tile) + 60px));
+    margin-bottom: var(--tile);
+  }
+
+  /* The keys stand on the bricks: their edge rests on the floor. */
+  .journey-rail__step {
+    margin-bottom: 4px;
+  }
+
+  .journey-rail__count {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,249 @@
+/* ------------------------------------------------------------------ Tube */
+
+.preloader {
+  --ink: var(--color-paper);
+  --pad-x: max(20px, 6vw);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: #030303; /* the bezel */
+}
+
+.crt {
+  position: absolute;
+  inset: clamp(6px, 1.1vw, 18px);
+  overflow: hidden;
+  isolation: isolate;
+  /* Elliptical radii give the slightly barrelled glass of a picture tube. */
+  border-radius: clamp(16px, 2.6vw, 44px) / clamp(20px, 3.8vw, 56px);
+  background: #0f0f10;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.035),
+    0 0 80px rgba(0, 0, 0, 0.9);
+  transform-origin: 50% 50%;
+  opacity: 0;
+}
+
+.crt__phosphor,
+.crt__scanlines,
+.crt__grain,
+.crt__vignette,
+.crt__glass,
+.crt__beam,
+.stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Lit phosphor: the centre of the tube glows a touch warmer than the edges. */
+.crt__phosphor {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 46%, #1d1d1f 0%, #161617 50%, #0d0d0e 100%);
+  animation: phosphor 7s steps(1) infinite;
+}
+
+.stage {
+  width: 100%;
+  height: 100%;
+}
+
+.stage--board {
+  --reveal: 0%;
+  -webkit-mask-image: radial-gradient(circle at 50% 46%, #000 var(--reveal), transparent calc(var(--reveal) + 30%));
+  mask-image: radial-gradient(circle at 50% 46%, #000 var(--reveal), transparent calc(var(--reveal) + 30%));
+}
+
+/* Horizontal scanlines plus a whisper of an aperture grille. */
+.crt__scanlines {
+  z-index: 4;
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255, 70, 70, 0.016) 0 1px, rgba(70, 255, 140, 0.012) 1px 2px, rgba(70, 130, 255, 0.016) 2px 3px);
+}
+
+.crt__grain {
+  z-index: 5;
+  inset: -60px;
+  opacity: 0.055;
+  background-image: var(--grain);
+  background-size: 180px 180px;
+  will-change: transform;
+  animation: grain 0.8s steps(6) infinite;
+}
+
+.crt__vignette {
+  z-index: 6;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 78% 74% at 50% 48%, transparent 52%, rgba(0, 0, 0, 0.5) 82%, rgba(0, 0, 0, 0.88) 100%);
+  box-shadow: inset 0 0 90px 24px rgba(0, 0, 0, 0.65);
+}
+
+/* Glass: a soft ceiling reflection, a faint window highlight and the rim of the tube. */
+.crt__glass {
+  z-index: 7;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 22% 16% at 70% 7%, rgba(255, 255, 255, 0.035), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 24%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.022);
+}
+
+/* The bright line left behind when the picture collapses on exit. */
+.crt__beam {
+  z-index: 8;
+  opacity: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 50%, #fff 0%, rgba(240, 246, 255, 0.9) 35%, rgba(200, 220, 255, 0.25) 75%, transparent 100%);
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-18px, 12px); }
+  40% { transform: translate(14px, -20px); }
+  60% { transform: translate(-10px, -8px); }
+  80% { transform: translate(20px, 16px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* An occasional, barely-there brightness dip, as a real tube does. */
+@keyframes phosphor {
+  0%, 100% { opacity: 1; }
+  41% { opacity: 0.94; }
+  42% { opacity: 1; }
+  77% { opacity: 0.965; }
+  78% { opacity: 1; }
+}
+
+/* ------------------------------------------------------------- Typography */
+
+.welcome {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* A pool of darker glass behind the word keeps it legible over the grid. */
+.welcome__pool {
+  position: absolute;
+  inset: -35% -10%;
+  background: radial-gradient(closest-side, rgba(14, 14, 15, 0.94), rgba(14, 14, 15, 0.7) 55%, transparent);
+}
+
+.welcome__word {
+  position: relative;
+  display: flex;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: var(--word-size, 64px);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+  /* A hairline of depth and the faintest phosphor bloom: nothing more. */
+  text-shadow:
+    0 0.025em 0 rgba(0, 0, 0, 0.55),
+    0 0 0.45em rgba(255, 236, 210, 0.12);
+}
+
+.welcome__mask {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.08em 0 0.1em;
+  margin: -0.08em 0 -0.1em;
+}
+
+.welcome__char {
+  display: inline-block;
+  will-change: transform;
+}
+
+.welcome__caption {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.2vw, 16px);
+  margin: calc(var(--word-size, 64px) * 0.34) 0 0;
+  font-family: var(--font-mono);
+  font-size: clamp(9px, calc(var(--word-size, 64px) * 0.12), 12px);
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(243, 238, 228, 0.46);
+}
+
+.welcome__rule {
+  width: clamp(20px, 3vw, 40px);
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+/* ---------------------------------------------------------------- Readout */
+
+.loader {
+  position: absolute;
+  z-index: 3;
+  left: var(--pad-x);
+  right: var(--pad-x);
+  bottom: clamp(26px, 7.5vh, 72px);
+  font-family: var(--font-mono);
+  font-size: clamp(10px, 0.75vw, 12px);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(232, 228, 220, 0.66);
+  opacity: 0;
+}
+
+.loader__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: clamp(12px, 1.6vh, 18px);
+  text-transform: uppercase;
+}
+
+.loader__value {
+  font-variant-numeric: tabular-nums;
+}
+
+.loader__track,
+.loader__fill {
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--dash) 0 7px, transparent 7px 12px);
+}
+
+.loader__track {
+  --dash: rgba(255, 255, 255, 0.2);
+  position: relative;
+}
+
+.loader__fill {
+  --dash: rgba(255, 250, 240, 0.92);
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 0 2px rgba(255, 240, 220, 0.35));
+}
+
+.loader__label {
+  transition: color 0.4s ease;
+}
+
+.loader[data-state='ready'] .loader__label {
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt__grain,
+  .crt__phosphor {
+    animation: none;
+  }
+}

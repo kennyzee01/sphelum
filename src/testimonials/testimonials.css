@@ -1,0 +1,289 @@
+/* =========================================================================
+   Testimonials
+   Editorial and quiet: no pixel art, no cards. The section turns from the
+   underground's night to paper as it arrives (--mix, from Testimonials.tsx);
+   every colour below derives from --bg and currentColor, so it turns with it.
+   ========================================================================= */
+
+.testimonials {
+  --mix: 0;
+  --bg: color-mix(in oklab, var(--color-night), var(--color-paper) calc(var(--mix) * 100%));
+  --fg: color-mix(in oklab, var(--color-paper), var(--color-ink) calc(var(--mix) * 100%));
+  --rule: color-mix(in srgb, currentColor 16%, transparent);
+  --soft: color-mix(in srgb, currentColor 55%, transparent);
+  position: relative;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.testimonials__inner {
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding: var(--space-32) var(--gutter-x) var(--space-40);
+}
+
+/* ---------------------------------------------------------------- head */
+
+.testimonials__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--soft);
+}
+
+/* Two controller ports: player 2 has just joined. */
+.testimonials__players {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.testimonials__players span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-xs);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.testimonials__players span + span {
+  background: var(--fg);
+  box-shadow: none;
+  color: var(--bg);
+}
+
+/* "Good games / are better with / great people.": two lines of display type, the phrase
+   that joins them set small in the sans, in the space between. */
+.testimonials__title {
+  display: grid;
+  margin-top: var(--space-10);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: min(9.5rem, 9.6vw);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+}
+
+.testimonials__title span {
+  white-space: nowrap;
+}
+
+.testimonials__title span:nth-child(2) {
+  justify-self: start;
+  margin: 0.3em 0 0.22em 36%;
+  font-family: var(--font-sans);
+  font-size: clamp(1.125rem, 0.8rem + 1.2vw, 2rem);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  letter-spacing: var(--tracking-title);
+  color: var(--soft);
+}
+
+.testimonials__title span:nth-child(3) {
+  justify-self: end;
+}
+
+/* ------------------------------------------------------------- a quote */
+
+.testimonial {
+  margin: 0;
+}
+
+.testimonial__index {
+  display: flex;
+  gap: var(--space-3);
+  color: var(--soft);
+}
+
+.testimonial__index span {
+  color: var(--fg);
+}
+
+.testimonial__quote {
+  margin: 0;
+}
+
+.testimonial__quote p {
+  text-wrap: pretty;
+}
+
+.testimonial__by {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.testimonial__avatar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-xs);
+  object-fit: cover;
+}
+
+.testimonial__avatar--empty {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--soft);
+}
+
+.testimonial__who {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.testimonial__name {
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+}
+
+.testimonial__role {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+/* Featured: the index in the margin, the quote set large with its mark hung outside. */
+.testimonial--featured {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  margin-top: var(--space-24);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--rule);
+}
+
+.testimonial--featured .testimonial__index {
+  grid-column: 1 / 4;
+}
+
+.testimonial--featured .testimonial__quote,
+.testimonial--featured .testimonial__by {
+  grid-column: 4 / 13;
+}
+
+.testimonial--featured .testimonial__quote p {
+  position: relative;
+  max-width: 30ch;
+  font-size: clamp(1.75rem, 0.9rem + 2.6vw, 3.5rem);
+  font-weight: var(--weight-medium);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.testimonial--featured .testimonial__quote p::before {
+  content: '“';
+  position: absolute;
+  right: 100%;
+  top: -0.02em;
+  padding-right: 0.12em;
+  font-family: var(--font-display);
+  font-size: 2.4em;
+  line-height: 0.8;
+  color: var(--soft);
+}
+
+.testimonial--featured .testimonial__by {
+  margin-top: var(--space-10);
+}
+
+/* The rest: a row of three, each under a hairline, attributions on one line across. */
+.testimonials__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-12) var(--grid-gap);
+  margin-top: var(--space-32);
+  padding: 0;
+  list-style: none;
+}
+
+.testimonials__list li {
+  display: flex;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--rule);
+}
+
+.testimonials__list .testimonial {
+  display: flex;
+  flex-direction: column;
+  padding-right: var(--space-8);
+}
+
+.testimonials__list .testimonial__quote {
+  margin-top: var(--space-6);
+}
+
+.testimonials__list .testimonial__quote p {
+  font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.375rem);
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+  letter-spacing: var(--tracking-title);
+}
+
+.testimonials__list .testimonial__by {
+  margin-top: auto;
+  padding-top: var(--space-8);
+}
+
+/* ------------------------------------------------------------ narrower */
+
+@media (max-width: 1023px) {
+  .testimonials__inner {
+    padding-block: var(--space-24) var(--space-32);
+  }
+
+  .testimonial--featured .testimonial__index {
+    grid-column: 1 / -1;
+    margin-bottom: var(--space-6);
+  }
+
+  .testimonial--featured .testimonial__quote,
+  .testimonial--featured .testimonial__by {
+    grid-column: 2 / -1;
+  }
+
+  .testimonials__list {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: var(--space-20);
+  }
+
+  .testimonials__list .testimonial {
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .testimonials__title {
+    font-size: 14.5vw;
+  }
+
+  .testimonials__title span:nth-child(2) {
+    margin-left: 22%;
+  }
+
+  .testimonial--featured .testimonial__quote,
+  .testimonial--featured .testimonial__by {
+    grid-column: 1 / -1;
+  }
+
+  /* No margin to hang the mark in: it sits above the quote instead. */
+  .testimonial--featured .testimonial__quote p::before {
+    position: static;
+    display: block;
+    height: 0.5em;
+    margin-bottom: 0.1em;
+    font-size: 1.6em;
+    line-height: 1;
+  }
+}

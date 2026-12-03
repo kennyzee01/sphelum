@@ -1,0 +1,368 @@
+/* =========================================================================
+   The Wall of Fame
+   ========================================================================= */
+
+.wall {
+  position: relative;
+  background: var(--color-night);
+  color: var(--color-paper);
+  overflow: clip;
+}
+
+/* ------------------------------------------------------------ wall layer */
+
+/* DOM over the painted wall (positioned in CSS px from the art grid). */
+.wall-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The filmstrip: Aurel Studio's films travelling through a channel in the wall.
+   The opening clips the strip, so films emerge from and disappear into the brickwork. */
+.film-strip {
+  position: absolute;
+  overflow: hidden;
+  background: #140904;
+  pointer-events: auto;
+}
+
+.film-strip__track {
+  display: flex;
+  gap: var(--film-gap);
+  width: max-content;
+  height: 100%;
+  padding-left: var(--film-gap);
+  will-change: transform;
+}
+
+.film-strip__film {
+  position: relative;
+  flex: none;
+  width: var(--film-w);
+  height: 100%;
+  overflow: hidden;
+  background: #1d0d05;
+}
+
+.film-strip__film video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Depth: the brick lintel shades the top of the opening and its ends fall into the
+   darkness inside the wall, so the films read as travelling behind the brick face. */
+.film-strip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  box-shadow:
+    inset 0 14px 18px -8px rgba(20, 6, 0, 0.8),
+    inset 0 -6px 10px -6px rgba(20, 6, 0, 0.5),
+    inset 40px 0 32px -20px rgba(20, 6, 0, 0.92),
+    inset -40px 0 32px -20px rgba(20, 6, 0, 0.92),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+
+.film-strip:focus-visible {
+  outline: 2px solid var(--color-paper);
+  outline-offset: 3px;
+}
+
+/* Reduced motion: the strip stands still and scrolls by hand, a film at a time. */
+.film-strip[data-reduced='true'] {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(245, 243, 236, 0.4) transparent;
+}
+
+.film-strip[data-reduced='true']::after {
+  display: none;
+}
+
+.film-strip[data-reduced='true'] .film-strip__film {
+  scroll-snap-align: start;
+  scroll-margin-left: var(--film-gap);
+}
+
+.film-strip__toggle {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(245, 243, 236, 0.35);
+  border-radius: var(--radius-xs);
+  background: rgba(17, 18, 16, 0.65);
+  color: var(--color-paper);
+  cursor: pointer;
+}
+
+.film-strip__toggle:hover {
+  background: rgba(17, 18, 16, 0.9);
+}
+
+/* ------------------------------------------------------------- standalone */
+
+.wall-standalone {
+  position: relative;
+  overflow: hidden;
+  background: var(--game-sky);
+}
+
+.wall-standalone__canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* ------------------------------------------------------------------ story */
+
+.wall-story {
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding: var(--space-16) var(--gutter-x) var(--space-20);
+}
+
+/* Printed paper ink with a fine grain and a shallow dark extrusion: shared by the wall's
+   name and the closing statement, so the section opens and closes in the same voice.
+   Safari (every browser on iOS) drops or only partly paints text-clipped ink when the
+   inked element also has a filter, is itself animated, or holds a composited child (the
+   closing's character is a canvas). So the work is split in three: the animated element
+   (the title, each closing line) carries the extrusion; inside it, .wall-ink is the text
+   alone and carries only the ink; the full stop and its character sit beside the ink. */
+.wall-fame__title,
+.wall-closing__line {
+  filter: drop-shadow(0.014em 0.014em 0 #2b2a25) drop-shadow(0.014em 0.014em 0 #2b2a25);
+}
+
+.wall-ink {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.15 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #fbf7ee 0%, #efe6d4 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ------------------------------------------------------- wall of fame */
+
+.wall-fame__title {
+  /* The display face a step wide: the wall's name set like a marquee. */
+  font-family: var(--font-display);
+  font-stretch: 112.5%;
+  font-weight: 400;
+  font-size: min(10.5rem, calc((100vw - var(--gutter-x) * 2) / 7.2));
+  line-height: 0.86;
+  white-space: nowrap;
+  padding-bottom: 0.04em;
+}
+
+.wall-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-10) var(--grid-gap);
+  margin-top: var(--space-12);
+}
+
+/* Figure first, then what it counts: an editorial list, not a row of cards. */
+.wall-metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(245, 243, 236, 0.18);
+}
+
+.wall-metric__figure {
+  order: -1;
+  margin-bottom: var(--space-2);
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 1.9rem + 3.4vw, 5.5rem);
+  line-height: 0.85;
+  color: var(--color-paper);
+}
+
+.wall-metric__label {
+  /* Fallback where subgrid is missing: room for two lines, so the notes line up. */
+  min-height: calc(2em * 1.25);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-paper);
+}
+
+.wall-metric__note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(245, 243, 236, 0.48);
+}
+
+/* Each metric spans three shared rows (figure, description, note), so across a row of
+   metrics every description starts on one line and every note on another, however
+   the descriptions wrap. */
+@supports (grid-template-rows: subgrid) {
+  .wall-metric {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: var(--space-2);
+  }
+
+  .wall-metric__figure {
+    grid-row: 1;
+  }
+
+  .wall-metric__label {
+    grid-row: 2;
+    min-height: 0;
+  }
+
+  .wall-metric__note {
+    grid-row: 3;
+  }
+}
+
+/* Development only: a metric still waiting for a verified figure. */
+.wall-metric[data-placeholder] {
+  border-top-style: dashed;
+  border-top-color: var(--accent-tetris-yellow);
+}
+
+.wall-metric[data-placeholder] .wall-metric__figure,
+.wall-metric[data-placeholder] .wall-metric__note {
+  color: var(--accent-tetris-yellow);
+}
+
+/* ------------------------------------------------------------ closing */
+
+.wall-closing {
+  margin-top: var(--space-32);
+}
+
+.wall-closing__title {
+  font-size: min(var(--text-hero), calc((100vw - var(--gutter-x) * 2) / 5.6));
+  font-weight: var(--weight-bold);
+  line-height: 0.9;
+  letter-spacing: var(--tracking-hero);
+}
+
+.wall-closing__line {
+  display: block;
+  padding-bottom: 0.04em;
+}
+
+/* The full stop: a small Tetris-yellow block, and the character's perch. */
+.wall-closing__stop {
+  position: relative;
+  display: inline-block;
+}
+
+.wall-closing__dot {
+  display: inline-block;
+  width: 0.17em;
+  height: 0.17em;
+  margin-left: 0.04em;
+  background: var(--accent-tetris-yellow);
+  box-shadow: inset -0.025em -0.025em 0 #b5961a, inset 0.025em 0.025em 0 #fff1a6;
+}
+
+.wall-closing__hero {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  /* Wider than the stop he stands on: without this, the global canvas max-width squeezed
+     him to the stop's width and pulled him off its centre. */
+  max-width: none;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.wall-closing__footer {
+  display: grid;
+  gap: var(--space-8);
+  margin-top: var(--space-10);
+}
+
+.wall-closing__support {
+  max-width: 34ch;
+  font-size: var(--text-body);
+  line-height: var(--leading-snug);
+  color: rgba(245, 243, 236, 0.78);
+  text-wrap: pretty;
+}
+
+/* The CTA stands alone at the far right of the container, at every size. */
+.wall-closing__cta {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (min-width: 1024px) {
+  /* Four across on desktop; two by two below, so no metric is ever left alone on a row. */
+  .wall-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* Expressive breaks: each line steps further in, like a staircase. */
+  .wall-closing__line:nth-child(2) {
+    padding-left: 0.9em;
+  }
+
+  .wall-closing__line:nth-child(3) {
+    padding-left: 1.8em;
+  }
+
+  .wall-closing__footer {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .wall-closing__support {
+    grid-column: 1 / span 5;
+  }
+
+  .wall-closing__cta {
+    grid-column: 7 / span 6;
+  }
+}
+
+/* Dragging the strip: a grab cursor over the whole opening; vertical swipes stay with the
+   page. Nothing inside can be selected or dragged out natively. */
+.film-strip:not([data-reduced='true']) {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Where the whole wall is the handle (phones), it takes the same grab and gestures. */
+.wall-standalone[data-film-surface] {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.wall-standalone[data-dragging],
+.film-strip[data-dragging] {
+  cursor: grabbing;
+}
+
+.film-strip:not([data-reduced='true']) video {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}

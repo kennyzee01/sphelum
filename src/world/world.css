@@ -1,0 +1,28 @@
+/*
+ * The hero and the Wall of Fame share one stage on desktop. While the wall is
+ * attached, the hero stays pinned (sticky) over a runway, and scrolling through the
+ * runway drives the transition. Without it, the runway collapses and nothing pins.
+ */
+.world-runway {
+  height: 0;
+}
+
+.world-track[data-pinned] > .hero {
+  position: sticky;
+  top: 0;
+}
+
+.world-track[data-pinned] > .world-runway {
+  height: 240svh;
+}
+
+/*
+ * The pinned stage's content moves with scroll. Left to itself, the browser's scroll
+ * anchoring "corrects" for that movement by scrolling, which advances the timeline,
+ * which moves the content again: a feedback loop. The track opts out.
+ */
+.world-track {
+  overflow-anchor: none;
+  /* The hero panel slides out sideways; clip (not hidden) keeps sticky working. */
+  overflow-x: clip;
+}

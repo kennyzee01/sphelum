@@ -1,0 +1,224 @@
+/**
+ * Design tokens: the single source of truth for colour, type, space, layout, radii,
+ * elevation and motion. Components reference semantic tokens (--surface, --text…),
+ * never raw hex values. See DESIGN.md for the reasoning behind each decision.
+ */
+
+/* Display face: DKS Groovezilla (Dikas Studio). One weight in six widths, declared as a
+   single family so `font-stretch` picks the width. Only the widths in use download.
+   Licence: the files supplied are the Personal Use release (see DESIGN.md). */
+@font-face {
+  font-family: 'Groovezilla';
+  src: url('../assets/fonts/groovezilla-condensed.woff2') format('woff2');
+  font-weight: 400;
+  font-stretch: 75%;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Groovezilla';
+  src: url('../assets/fonts/groovezilla-semi-condensed.woff2') format('woff2');
+  font-weight: 400;
+  font-stretch: 87.5%;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Groovezilla';
+  src: url('../assets/fonts/groovezilla-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-stretch: 100%;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Groovezilla';
+  src: url('../assets/fonts/groovezilla-semi-expanded.woff2') format('woff2');
+  font-weight: 400;
+  font-stretch: 112.5%;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Groovezilla';
+  src: url('../assets/fonts/groovezilla-expanded.woff2') format('woff2');
+  font-weight: 400;
+  font-stretch: 125%;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Groovezilla';
+  src: url('../assets/fonts/groovezilla-extra-expanded.woff2') format('woff2');
+  font-weight: 400;
+  font-stretch: 150%;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ------------------------------------------------------------ Colour: base */
+  --color-paper: #f5f3ec;
+  --color-night: #111210;
+  --color-ink: #171815;
+  --color-ink-muted: #77766f;
+  --color-line: #dcdad2;
+  --color-paper-raised: #fbfaf6;
+
+  /* Colour: gaming accents. Used sparingly: interaction, illustration, game worlds. */
+  --accent-mario-red: #e84444;
+  --accent-mario-blue: #3985ed;
+  --accent-mario-green: #399b57;
+  --accent-tetris-yellow: #f4d84b;
+  --accent-tetris-cyan: #35bdd3;
+
+  /* Colour: game environments may run brighter than the editorial palette. */
+  --game-sky: #4b87f2;
+  --game-sky-deep: #1d3f9e;
+
+  /* Colour: semantic (light context by default) */
+  --surface: var(--color-paper);
+  --surface-raised: var(--color-paper-raised);
+  --surface-inverse: var(--color-night);
+  --text: var(--color-ink);
+  --text-muted: var(--color-ink-muted);
+  --text-inverse: var(--color-paper);
+  --border: var(--color-line);
+  --border-strong: var(--color-ink);
+  --focus-ring: var(--accent-mario-blue);
+  --accent: var(--accent-mario-red);
+
+  /* -------------------------------------------------------------- Typography */
+  /* Söhne is the intended face. Until it is licensed and self-hosted (see DESIGN.md),
+     Geist is the active fallback. Add "Söhne" / "Söhne Mono" to the front of these
+     stacks once its @font-face files are in the project. */
+  --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Expressive display face: the hero headline and project titles only. */
+  --font-display: 'Groovezilla', 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+
+  /* Fluid scale: values interpolate between the stated mobile and desktop sizes. */
+  --text-hero: clamp(2.75rem, -0.72rem + 9.72vw, 9rem); /* 44 → 88 @1024 → 144 @1600 */
+  --text-section: clamp(2.25rem, 0.71rem + 4.76vw, 5rem); /* 36 → 48 @768 → 80 @1440 */
+  --text-project: clamp(1.75rem, 0.25rem + 4.17vw, 4rem); /* 28 → 36 @768 → 64 @1440 */
+  --text-title: clamp(1.375rem, 1.1rem + 0.9vw, 2rem); /* 22 → 32: card & panel titles */
+  --text-body: clamp(1rem, 0.85rem + 0.42vw, 1.25rem); /* 16 → 20 */
+  --text-small: clamp(0.875rem, 0.8rem + 0.2vw, 1rem); /* 14 → 16 */
+  --text-meta: clamp(0.6875rem, 0.64rem + 0.14vw, 0.8125rem); /* 11 → 13 */
+
+  --leading-tight: 0.9;
+  --leading-heading: 1.02;
+  --leading-snug: 1.25;
+  --leading-body: 1.55;
+
+  --tracking-hero: -0.045em;
+  --tracking-heading: -0.03em;
+  --tracking-title: -0.015em;
+  --tracking-body: -0.005em;
+  --tracking-meta: 0.08em;
+
+  /* ----------------------------------------------------------------- Spacing */
+  /* 4px base. Name = multiple of 4, so --space-6 is 24px. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+  --space-40: 10rem;
+
+  /* Rhythm between stacked blocks inside a component vs. between sections. */
+  --stack-tight: var(--space-2);
+  --stack: var(--space-4);
+  --stack-loose: var(--space-8);
+  --section-gap: clamp(var(--space-20), 12vw, var(--space-40));
+
+  /* ------------------------------------------------------------------ Layout */
+  --container-max: 1440px;
+  --grid-columns: 12;
+  --gutter-x: 20px; /* page edge padding: 20 mobile / 32 tablet / 64 desktop */
+  --grid-gap: 16px;
+  --header-height: 64px;
+
+  /* ----------------------------------------------------------------- Radii */
+  --radius-none: 0;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* --------------------------------------------------------------- Elevation */
+  --shadow-panel: 0 1px 0 rgba(23, 24, 21, 0.04), 0 24px 60px -24px rgba(17, 18, 16, 0.35);
+  --shadow-control: 0 1px 0 rgba(23, 24, 21, 0.08);
+
+  --z-base: 0;
+  --z-stage: 1;
+  --z-content: 2;
+  --z-overlay: 50;
+  --z-preloader: 100;
+
+  /* ------------------------------------------------------------------ Motion */
+  /* Editorial UI: short and quiet. Expressive pieces (preloader, game) may go longer. */
+  --duration-instant: 90ms;
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+  --duration-slow: 520ms;
+  --duration-slower: 900ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo-like settle */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-emphasis: cubic-bezier(0.34, 1.56, 0.64, 1); /* small overshoot, playful moments */
+}
+
+/* Breakpoints (mirrored in src/design/breakpoints.ts):
+   sm 640 · md 768 · lg 1024 · xl 1280 · 2xl 1440 */
+@media (min-width: 768px) {
+  :root {
+    --gutter-x: 32px;
+    --grid-gap: 20px;
+    --header-height: 72px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --gutter-x: 64px;
+    --grid-gap: 24px;
+  }
+}
+
+/* Dark context: flip the semantic tokens, not the components. */
+.theme-dark {
+  --surface: var(--color-night);
+  --surface-raised: #1a1b18;
+  --surface-inverse: var(--color-paper);
+  --text: var(--color-paper);
+  --text-muted: #9c9a92;
+  --text-inverse: var(--color-ink);
+  --border: rgba(245, 243, 236, 0.14);
+  --border-strong: var(--color-paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 1ms;
+    --duration-base: 1ms;
+    --duration-slow: 1ms;
+    --duration-slower: 1ms;
+  }
+}

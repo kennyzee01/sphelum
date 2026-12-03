@@ -1,0 +1,426 @@
+/**
+ * Component layer. Small, composable classes built only from tokens.
+ * Naming: .c-block, .c-block__part, .c-block--variant. Layout helpers use .l-*.
+ */
+
+/* ------------------------------------------------------------------ Layout */
+
+.l-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter-x);
+}
+
+.l-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+}
+
+/* ------------------------------------------------------------- Typography */
+
+.t-hero {
+  font-size: var(--text-hero);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-hero);
+}
+
+.t-section {
+  font-size: var(--text-section);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.t-project {
+  font-size: var(--text-project);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.t-title {
+  font-size: var(--text-title);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-title);
+}
+
+.t-small {
+  font-size: var(--text-small);
+  line-height: var(--leading-body);
+}
+
+.t-muted {
+  color: var(--text-muted);
+}
+
+/* Metadata label: numbers, categories, technical and game-interface information. */
+.c-meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  letter-spacing: var(--tracking-meta);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Section heading: index + eyebrow above a large sentence-case heading. */
+.c-section-heading {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.c-section-heading__eyebrow {
+  display: flex;
+  gap: var(--space-3);
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------- Dividers */
+
+.c-divider {
+  height: 1px;
+  border: 0;
+  margin: 0;
+  background: var(--border);
+}
+
+.c-divider--strong {
+  background: var(--border-strong);
+}
+
+/* Dashed: the loading-line motif from the preloader, reused for game-adjacent UI. */
+.c-divider--dashed {
+  background: repeating-linear-gradient(90deg, var(--border-strong) 0 6px, transparent 6px 10px);
+  opacity: 0.4;
+}
+
+/* ----------------------------------------------------------------- Buttons */
+
+.c-btn {
+  --btn-bg: transparent;
+  --btn-fg: var(--text);
+  --btn-border: var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius-pill);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-title);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.c-btn:active {
+  transform: translateY(1px);
+}
+
+.c-btn__icon {
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.c-btn:hover .c-btn__icon {
+  transform: translateX(3px);
+}
+
+.c-btn--primary {
+  --btn-bg: var(--text);
+  --btn-fg: var(--surface);
+  --btn-border: var(--text);
+}
+
+.c-btn--primary:hover {
+  --btn-bg: var(--accent);
+  --btn-border: var(--accent);
+  --btn-fg: var(--color-paper);
+}
+
+.c-btn--secondary:hover {
+  --btn-bg: var(--text);
+  --btn-fg: var(--surface);
+}
+
+.c-btn--small {
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  font-size: var(--text-meta);
+}
+
+.c-btn[disabled],
+.c-btn[aria-disabled='true'] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Square control: arrows, game controls, steppers. 48px minimum touch target. */
+.c-control {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-control);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+.c-control:hover {
+  background: var(--text);
+  color: var(--surface);
+}
+
+.c-control:active,
+.c-control[data-pressed='true'] {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.c-control[aria-disabled='true'] {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.c-control[aria-disabled='true']:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* -------------------------------------------------------------- Navigation */
+
+.c-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  min-height: var(--header-height);
+}
+
+.c-nav__brand {
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-title);
+  text-decoration: none;
+}
+
+.c-nav__links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.c-nav__link {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size var(--duration-base) var(--ease-out);
+}
+
+.c-nav__link:hover {
+  background-size: 100% 1px;
+}
+
+/* ----------------------------------------------------------- Project cards */
+
+.c-card {
+  display: grid;
+  gap: var(--space-4);
+  color: inherit;
+  text-decoration: none;
+}
+
+.c-card__media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-sm);
+  background: var(--border);
+}
+
+.c-card__media > * {
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.c-card:hover .c-card__media > * {
+  transform: scale(1.03);
+}
+
+.c-card__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------- Overlay panels */
+
+.c-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  padding: var(--gutter-x);
+  background: rgba(17, 18, 16, 0.55);
+  animation: c-fade-in var(--duration-base) var(--ease-standard) both;
+}
+
+.c-panel {
+  position: relative;
+  width: min(100%, 560px);
+  max-height: calc(100svh - var(--gutter-x) * 2);
+  overflow: auto;
+  padding: var(--space-8);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-panel);
+  animation: c-rise var(--duration-slow) var(--ease-out) both;
+}
+
+.c-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+/* ---------------------------------------------------------- Loading UI */
+/* Mirrors the preloader readout for any later in-page loading states. */
+
+.c-loading {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.c-loading__row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.c-loading__track {
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--border) 0 7px, transparent 7px 12px);
+}
+
+/* ------------------------------------------------------------- Keyframes */
+
+@keyframes c-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes c-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Block button: the tactile CTA. A clean rectangular face with a dimensional
+   bottom edge (Tetris), corner rivets (the ? block), and a real press.
+   Use sparingly: one per view, for the action that matters most.
+   ------------------------------------------------------------------------- */
+
+.c-block-btn {
+  --face: var(--color-paper);
+  --face-ink: var(--color-ink);
+  --edge: #b7b1a0;
+  --rivet: rgba(23, 24, 21, 0.28);
+  --depth: 6px;
+  --lift: 0px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 60px;
+  padding: 0 var(--space-6) 0 28px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background:
+    linear-gradient(var(--rivet), var(--rivet)) 6px 6px / 3px 3px no-repeat,
+    linear-gradient(var(--rivet), var(--rivet)) calc(100% - 6px) 6px / 3px 3px no-repeat,
+    linear-gradient(var(--rivet), var(--rivet)) 6px calc(100% - 6px) / 3px 3px no-repeat,
+    linear-gradient(var(--rivet), var(--rivet)) calc(100% - 6px) calc(100% - 6px) / 3px 3px no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 45%),
+    var(--face);
+  color: var(--face-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  translate: 0 calc(var(--lift) * -1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 calc(var(--depth) + var(--lift)) 0 var(--edge),
+    0 calc(var(--depth) + var(--lift) + 14px) 24px -12px rgba(0, 0, 0, 0.55);
+  transition:
+    translate var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.c-block-btn__icon {
+  transition: translate var(--duration-base) var(--ease-emphasis);
+}
+
+.c-block-btn:hover {
+  --lift: 2px;
+}
+
+.c-block-btn:hover .c-block-btn__icon {
+  translate: 3px 0;
+}
+
+/* Pressed: the face travels the full depth of its edge, like a physical key. */
+.c-block-btn:active {
+  --lift: calc(var(--depth) * -1);
+  transition-duration: var(--duration-instant);
+}
+
+.c-block-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+/* Accent: the ? block's yellow, for the single most important action. */
+.c-block-btn--accent {
+  --face: var(--accent-tetris-yellow);
+  --edge: #a8891a;
+  --rivet: rgba(107, 47, 11, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-block-btn,
+  .c-block-btn__icon {
+    transition: none;
+  }
+}

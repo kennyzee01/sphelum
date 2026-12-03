@@ -1,0 +1,632 @@
+/* =========================================================================
+   Hero. Mobile-first "stacked" composition; the "split" composition (headline
+   and level on the left, project card standing on the ground at the right)
+   applies at the same query the game uses: (min-width: 1024px) and (min-height: 600px).
+   ========================================================================= */
+
+.hero {
+  --ground-h: 64px; /* set by the game from its pixel scale */
+  --headline-em: 6; /* width of the longer line, "goes a long way.", in em */
+  /* Stacked: the longer line spans the column, up to a tablet cap. */
+  --headline-size: min(6.5rem, calc((100vw - var(--gutter-x) * 2) / var(--headline-em)));
+  /* The card's paper and the thickness of its edge. */
+  --card-paper: #f6f1e5;
+  --card-edge: #d8ccb2;
+  --card-edge-h: 5px;
+  position: relative;
+  isolation: isolate;
+  background: var(--surface);
+}
+
+.hero__stage {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto clamp(380px, 52svh, 600px);
+  overflow: hidden;
+  background: var(--game-sky);
+  color: var(--color-paper);
+}
+
+.hero__canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.hero__canvas--fg {
+  z-index: 2;
+}
+
+/* ------------------------------------------------------------------ Nav */
+
+/* Room for the site navigation, which sits fixed above the page (site/site-nav.css). */
+.hero__nav {
+  min-height: var(--header-height);
+}
+
+/* -------------------------------------------------------------- Headline */
+
+.hero__copy {
+  position: relative;
+  z-index: 1; /* between the sky and the level */
+  padding: var(--space-6) var(--gutter-x) 0;
+}
+
+/* Groovezilla Semi-Condensed, two fixed lines at every size. Warm paper ink with a
+   fine printed grain, a two-step extrusion in deep sky blue and a soft cast shadow. */
+.hero-headline {
+  width: fit-content;
+  font-family: var(--font-display);
+  font-size: var(--headline-size);
+  font-stretch: 87.5%;
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: -0.015em;
+  font-kerning: normal;
+  color: transparent;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.15 0 0 0 0.55 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #fdf9f0 0%, #f2e8d4 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  filter: drop-shadow(0.014em 0.014em 0 var(--game-sky-deep)) drop-shadow(0.014em 0.014em 0 var(--game-sky-deep))
+    drop-shadow(0 0.08em 0.12em rgba(13, 32, 90, 0.3));
+}
+
+.hero-headline__line {
+  display: block;
+  white-space: nowrap;
+  padding-bottom: 0.06em; /* keep descenders inside the clipped background */
+}
+
+/* ------------------------------------------------------------ Play area */
+
+.hero__play {
+  position: relative;
+  margin-inline: var(--gutter-x);
+  pointer-events: none;
+}
+
+.hero-blocks {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hero-block {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* Small project numbers above each block map the level to the card. The active
+   block's number becomes a small ink tag, like a marker on a course map. */
+.hero-block::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  translate: -50% 0;
+  padding: 2px 4px 1px;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-meta);
+  color: var(--color-paper);
+  opacity: 0.6;
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.hero-block:hover::after {
+  opacity: 1;
+}
+
+.hero-block[data-active='true']::after {
+  background: var(--color-ink);
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------ Controller */
+
+/* Set into the ground strip, where the character never walks: it can't cover the
+   level, and it reads as part of the game rather than the page. */
+.hero__pad {
+  position: absolute;
+  z-index: 4;
+  right: var(--gutter-x);
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  height: var(--ground-h);
+}
+
+.hero-pad {
+  --key: clamp(44px, calc(var(--ground-h) - 20px), 52px);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 5px 6px 8px;
+  border-radius: 10px;
+  /* A recessed plate in the bricks. */
+  background: rgba(46, 14, 0, 0.55);
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.28),
+    inset 0 -1px 0 rgba(255, 214, 170, 0.18),
+    0 1px 0 rgba(255, 214, 170, 0.14);
+}
+
+.hero-pad__key {
+  display: grid;
+  place-items: center;
+  width: calc(var(--key) * 1.12);
+  height: var(--key);
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #fffaf0 0%, var(--card-paper) 100%);
+  color: var(--color-ink);
+  box-shadow:
+    0 4px 0 #2b0d00,
+    inset 0 -3px 0 rgba(120, 82, 30, 0.16),
+    inset 0 1px 0 #fff;
+  transform: translateY(-1px);
+  cursor: pointer;
+  transition:
+    transform var(--duration-instant) var(--ease-standard),
+    box-shadow var(--duration-instant) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+.hero-pad__key svg {
+  transition: translate var(--duration-fast) var(--ease-emphasis);
+}
+
+.hero-pad__key:hover {
+  color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow:
+    0 5px 0 #2b0d00,
+    inset 0 -3px 0 rgba(120, 82, 30, 0.16),
+    inset 0 1px 0 #fff;
+}
+
+.hero-pad__key[aria-label='Next project']:hover svg {
+  translate: 0 -1px;
+}
+
+.hero-pad__key[aria-label='Previous project']:hover svg {
+  translate: 0 1px;
+}
+
+/* Pressed: the cap travels the full depth of its edge. */
+.hero-pad__key:active,
+.hero-pad__key[data-pressed='true'] {
+  transform: translateY(3px);
+  box-shadow:
+    0 0 0 #2b0d00,
+    inset 0 -1px 0 rgba(120, 82, 30, 0.16),
+    inset 0 2px 3px rgba(80, 50, 10, 0.18);
+}
+
+.hero-pad__key[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  color: var(--color-ink);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #2b0d00;
+}
+
+.hero-pad__key:focus-visible {
+  outline: 2px solid var(--color-paper);
+  outline-offset: 3px;
+}
+
+.hero-pad__status {
+  display: none;
+  min-width: 13ch;
+  padding-inline: var(--space-2) var(--space-1);
+  font-size: 11px;
+  color: rgba(255, 240, 220, 0.88);
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .hero-pad__status {
+    display: block;
+  }
+}
+
+/* ----------------------------------------------------------------- Card */
+
+.hero__panel {
+  position: relative;
+  z-index: 4;
+  padding: var(--space-6) var(--gutter-x) var(--space-12);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.project-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-4);
+  border-radius: 6px;
+  background: var(--card-paper);
+  /* Hairline, a solid edge beneath (the card's thickness), then the cast shadow. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 0 0 1px rgba(23, 24, 21, 0.07),
+    0 var(--card-edge-h) 0 var(--card-edge),
+    0 var(--card-edge-h) 0 1px rgba(23, 24, 21, 0.07),
+    0 28px 40px -22px rgba(9, 28, 84, 0.6);
+}
+
+.project-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.project-card__top .c-meta {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.project-card__count {
+  color: var(--accent);
+}
+
+.project-card__total {
+  color: var(--text-muted);
+}
+
+.project-card__pips {
+  display: flex;
+  gap: 3px;
+}
+
+.project-card__pips span {
+  width: 12px;
+  height: 4px;
+  border-radius: 1px;
+  background: rgba(23, 24, 21, 0.13);
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    width var(--duration-base) var(--ease-out);
+}
+
+.project-card__pips span[data-active='true'] {
+  width: 22px;
+  background: var(--accent);
+}
+
+.project-card__body {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  align-items: center;
+}
+
+.project-card__media {
+  --tone: var(--accent-mario-red);
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--tone);
+  box-shadow: inset 0 0 0 1px rgba(23, 24, 21, 0.12);
+}
+
+.project-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale var(--duration-slow) var(--ease-out);
+}
+
+.project-card:hover .project-card__media img {
+  scale: 1.04;
+}
+
+/* A card with a case study opens it from anywhere on the card. */
+.project-card[data-link] {
+  cursor: pointer;
+}
+
+.project-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.project-card[data-link]:hover .project-card__title {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.12em;
+}
+
+.project-card[data-link]:hover .project-card__cta-icon {
+  background: var(--accent);
+  box-shadow: 0 3px 0 #9e2323;
+}
+
+.project-card[data-link]:has(.project-card__cta:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.project-card[data-link] .project-card__cta:focus-visible {
+  outline: none;
+}
+
+.accent-red { --tone: var(--accent-mario-red); }
+.accent-blue { --tone: var(--accent-mario-blue); }
+.accent-green { --tone: var(--accent-mario-green); }
+.accent-yellow { --tone: var(--accent-tetris-yellow); }
+.accent-cyan { --tone: var(--accent-tetris-cyan); }
+
+/* Placeholder until real imagery exists: a quiet pixel field in the project accent,
+   with the project number set large in the display face. */
+.project-card__placeholder {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  padding: 6px 8px;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px) 0 0 / 8px 8px,
+    linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px) 0 0 / 8px 8px,
+    radial-gradient(120% 90% at 85% 10%, rgba(255, 255, 255, 0.4), transparent 60%);
+}
+
+.project-card__placeholder span {
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 0.8;
+  color: rgba(17, 18, 16, 0.78);
+}
+
+.project-card__text {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.project-card__category {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.project-card__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 0.9rem + 0.75vw, 1.75rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.project-card__summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 13px;
+  line-height: 1.38;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+.project-card__foot {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid rgba(23, 24, 21, 0.09);
+}
+
+.project-card__credits {
+  display: grid;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+
+.project-card__tools {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: var(--weight-regular);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.project-card__cta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.project-card__cta-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  box-shadow: 0 3px 0 #000;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-instant) var(--ease-standard),
+    box-shadow var(--duration-instant) var(--ease-standard);
+}
+
+.project-card__cta-icon svg {
+  transition: translate var(--duration-base) var(--ease-emphasis);
+}
+
+.project-card__cta:hover .project-card__cta-icon,
+.project-card__cta:focus-visible .project-card__cta-icon {
+  background: var(--accent);
+  box-shadow: 0 3px 0 #9e2323;
+}
+
+.project-card__cta:hover .project-card__cta-icon svg,
+.project-card__cta:focus-visible .project-card__cta-icon svg {
+  translate: 2px 0;
+}
+
+.project-card__cta:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+/* No case study published yet: the button stays in its place, quietly unavailable. */
+.project-card__cta[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.project-card__cta[aria-disabled='true'] .project-card__cta-icon {
+  background: var(--color-ink) !important;
+  box-shadow: 0 3px 0 #000 !important;
+}
+
+.project-card__cta[aria-disabled='true'] .project-card__cta-icon svg {
+  translate: none !important;
+}
+
+.project-card__cta:active .project-card__cta-icon {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 #000;
+}
+
+/* =========================================================================
+   Split composition
+   ========================================================================= */
+
+@media (min-width: 1024px) and (min-height: 600px) {
+  .hero {
+    /* Bounded by width (the headline keeps to roughly half the stage) and by height
+       (the level keeps its sky). */
+    --headline-size: min(var(--text-hero), calc(50vw / var(--headline-em)), 18svh);
+    --card-w: clamp(360px, 28vw, 430px);
+    height: 100svh;
+    min-height: 640px;
+    max-height: 1200px;
+  }
+
+  .hero__stage {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .hero__nav {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+
+  .hero__copy {
+    position: absolute;
+    top: var(--header-height);
+    left: 0;
+    padding-top: clamp(var(--space-5), 3.2svh, var(--space-10));
+  }
+
+  .hero__play {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: calc(100% - var(--card-w) - var(--gutter-x) * 3);
+    height: 70%;
+    margin: 0 0 0 var(--gutter-x);
+  }
+
+  /* The controller moves under the headline's column, leaving the card's foot clear. */
+  .hero__pad {
+    right: auto;
+    left: var(--gutter-x);
+  }
+
+  /* The card stands on the ground: its edge rests on the top of the bricks. */
+  .hero__panel {
+    position: absolute;
+    right: var(--gutter-x);
+    bottom: calc(var(--ground-h) + var(--card-edge-h));
+    width: var(--card-w);
+    padding: 0;
+    background: none;
+  }
+
+  .project-card {
+    padding: var(--space-5) var(--space-5) var(--space-4);
+  }
+
+  .project-card__body {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+}
+
+/* Layer for a scene that extends the hero's world (the Wall of Fame). */
+.hero__scene {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Phones: the level runs left to right, so the pad does too: ← previous, → next. The
+   arrow keys stay as they are on larger screens. */
+@media (max-width: 639px) {
+  .hero-pad__key[aria-label='Previous project'] {
+    order: -1;
+  }
+
+  .hero-pad__key svg {
+    rotate: 0deg !important;
+  }
+
+  .hero-pad__key[aria-label='Next project'] svg {
+    rotate: 90deg !important;
+  }
+
+  .hero-pad__key[aria-label='Previous project'] svg {
+    rotate: -90deg !important;
+  }
+
+  .hero-pad__key[aria-label='Next project']:hover svg {
+    translate: 1px 0;
+  }
+
+  .hero-pad__key[aria-label='Previous project']:hover svg {
+    translate: -1px 0;
+  }
+}
