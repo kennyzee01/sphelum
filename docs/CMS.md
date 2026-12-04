@@ -53,7 +53,7 @@ already uses Supabase Auth and ignores all of the above.
 ## Setup (once)
 
 1. **Create a Supabase project** at supabase.com (free tier is fine).
-2. **Run the migrations:** Supabase → SQL Editor → paste `supabase/migrations/0001_cms.sql` → Run, then the same with `0002_tighten_access.sql`.
+2. **Run the migrations:** Supabase → SQL Editor → paste `supabase/migrations/0001_cms.sql` → Run, then the same with `0002_tighten_access.sql` and `0003_api_grants.sql`.
 3. **Create your login:** Supabase → Authentication → Users → *Add user* (email + password, auto-confirm).
 4. **Add the keys** to `.env.local`. They are under Project Settings → API:
    ```
