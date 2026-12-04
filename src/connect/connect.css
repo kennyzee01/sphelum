@@ -689,6 +689,33 @@
   font-weight: var(--weight-semibold);
 }
 
+/* The enquiry handed to the visitor's mail app: the same note, without the alarm. */
+.connect__prepared {
+  margin-top: var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  border-left: 3px solid var(--accent-tetris-yellow);
+  background: rgba(23, 24, 21, 0.04);
+  font-size: var(--text-small);
+  line-height: var(--leading-body);
+}
+
+.connect__prepared p {
+  margin: 0 0 var(--space-2);
+}
+
+.connect__prepared a {
+  color: inherit;
+  font-weight: var(--weight-semibold);
+}
+
+.connect__prepared .connect__field {
+  margin-top: var(--space-4);
+}
+
+.connect__prepared textarea {
+  font-size: var(--text-small);
+}
+
 /* Back and Continue: always in the same place. */
 .connect__nav {
   display: flex;

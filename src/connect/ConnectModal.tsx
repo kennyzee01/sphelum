@@ -84,7 +84,7 @@ export function ConnectModal({ onClose }: ConnectModalProps) {
 
         {view === 'intro' && <Intro onChoose={setView} />}
         {view === 'call' && <CalendlyView />}
-        {view === 'project' && <EnquiryFlow onSent={() => setView('sent')} />}
+        {view === 'project' && <EnquiryFlow />}
         {view === 'sent' && <Sent onClose={onClose} />}
       </div>
     </div>

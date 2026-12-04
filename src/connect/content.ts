@@ -30,7 +30,6 @@ export const intro = {
 export const intents: Choice[] = [
   { id: 'project', label: 'I have a project.' },
   { id: 'design', label: 'I need design help.' },
-  { id: 'engineering', label: 'I need engineering services.' },
   { id: 'collaboration', label: 'I’m exploring a collaboration.' },
   { id: 'idea', label: 'I have an idea.' },
   { id: 'other', label: 'Something else.' },
@@ -43,7 +42,6 @@ export const services: Choice[] = [
   { id: 'branding', label: 'Branding & Visual Identity' },
   { id: 'direction', label: 'Creative Direction' },
   { id: 'marketing', label: 'Digital Marketing' },
-  { id: 'electrical', label: 'Electrical Engineering' },
   { id: 'other', label: 'Other' },
 ];
 
@@ -52,7 +50,6 @@ export const services: Choice[] = [
  * else still follows, so nothing is ever out of reach.
  */
 export const suggestedServices: Record<string, string[]> = {
-  engineering: ['electrical'],
   design: ['product', 'web-design', 'branding', 'direction'],
   project: ['product', 'web-design', 'web-dev'],
   idea: ['product', 'branding', 'direction'],

@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { prefersReducedMotion } from '../design/motion';
-import { email as ownerEmail } from '../site/contact';
 import { intents, labelOf, services, stages, steps as copy, suggestedServices, timelines, type Choice } from './content';
+import { ENQUIRY_EMAIL, enquiryBody, enquiryMailto } from './enquiryEmail';
 
 type StepId = 'intent' | 'services' | 'description' | 'stage' | 'timeline' | 'about' | 'review';
 
-interface Answers {
+export interface Answers {
   intent: string;
   services: string[];
   otherService: string;
@@ -22,13 +22,13 @@ interface Answers {
 const EMPTY: Answers = { intent: '', services: [], otherService: '', description: '', stage: '', timeline: '', name: '', email: '', company: '', website: '' };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const pad = (n: number) => String(n).padStart(2, '0');
-const newId = () => (crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`);
 
 /**
  * The enquiry in progress, kept for as long as the page is open: closing the modal, or
- * stepping out to book a call instead, loses nothing. Cleared once it has been sent.
+ * stepping out to book a call instead, loses nothing. It is sent from the visitor's own
+ * mail app, so the site never learns that it went: the answers stay.
  */
-let draft: { answers: Answers; step: StepId; id: string; startedAt: number } | null = null;
+let draft: { answers: Answers; step: StepId } | null = null;
 
 /** The steps for these answers: "Something else" has nothing to choose from a service list. */
 const stepsFor = (a: Answers): StepId[] =>
@@ -64,15 +64,16 @@ function orderedServices(intent: string) {
   return ranked.map((s) => ({ ...s, suggested: first.includes(s.id) }));
 }
 
-type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'error'; message: string; offline?: boolean };
+/** prepared: the email has been handed to the visitor's mail app; it is not sent until they send it. */
+type Status = { kind: 'idle' } | { kind: 'prepared' };
 
 /**
  * Tell me about your project: one question at a time, each leaving as the next arrives.
  * A single-answer question moves on as soon as it is answered; Back and Continue are
  * always there, and every answer can be changed from the review before it is sent.
  */
-export function EnquiryFlow({ onSent }: { onSent: () => void }) {
-  if (!draft) draft = { answers: EMPTY, step: 'intent', id: newId(), startedAt: Date.now() };
+export function EnquiryFlow() {
+  if (!draft) draft = { answers: EMPTY, step: 'intent' };
   const [answers, setAnswers] = useState<Answers>(draft.answers);
   const [step, setStep] = useState<StepId>(draft.step);
   const [dir, setDir] = useState<1 | -1>(1);
@@ -83,8 +84,6 @@ export function EnquiryFlow({ onSent }: { onSent: () => void }) {
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const stage = useRef<HTMLDivElement>(null);
   const timer = useRef(0);
-  /** Guards against a second send before the first has answered (a double click). */
-  const sending = useRef(false);
 
   const order = stepsFor(answers);
   const at = order.indexOf(step);
@@ -95,9 +94,9 @@ export function EnquiryFlow({ onSent }: { onSent: () => void }) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  // A failed send is brought into view, below the answers it kept.
+  // The prepared email's note is brought into view, below the answers.
   useEffect(() => {
-    if (status.kind === 'error') stage.current?.querySelector('.connect__failed')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (status.kind === 'prepared') stage.current?.querySelector('.connect__prepared')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [status]);
 
   // A new question takes focus at its first control: the chosen answer, the field, or the heading.
@@ -114,7 +113,7 @@ export function EnquiryFlow({ onSent }: { onSent: () => void }) {
 
   const set = <K extends keyof Answers>(key: K, value: Answers[K]) => {
     setError(null);
-    if (status.kind === 'error') setStatus({ kind: 'idle' });
+    if (status.kind === 'prepared') setStatus({ kind: 'idle' });
     setAnswers((a) => ({ ...a, [key]: value }));
   };
 
@@ -172,46 +171,16 @@ export function EnquiryFlow({ onSent }: { onSent: () => void }) {
     go(s, -1);
   };
 
-  const submit = async () => {
-    if (sending.current) return;
+  /** Opens the visitor's mail app with the enquiry written out, ready for them to send. */
+  const submit = () => {
     const gap = order.find((s) => problem(s, answers));
     if (gap) {
       setEditing(true);
       go(gap, -1);
       return;
     }
-    sending.current = true;
-    setStatus({ kind: 'sending' });
-    try {
-      const res = await fetch('/api/enquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: draft!.id,
-          ...answers,
-          services: answers.intent === 'other' ? [] : services.map((s) => s.id).filter((s) => answers.services.includes(s)),
-          elapsed: Date.now() - draft!.startedAt,
-        }),
-      });
-      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; error?: string };
-      if (res.ok && body.ok) {
-        draft = null;
-        onSent();
-        return;
-      }
-      setStatus({
-        kind: 'error',
-        message:
-          body.error === 'not_configured' || res.status === 404
-            ? 'Your enquiry couldn’t be sent from here just now. Nothing was sent, and your answers are still here.'
-            : body.message || 'Something went wrong while sending. Nothing was sent, and your answers are still here.',
-        offline: body.error === 'not_configured' || res.status === 404 || res.status >= 500,
-      });
-    } catch {
-      setStatus({ kind: 'error', message: 'Couldn’t reach the server. Check your connection; your answers are still here.', offline: true });
-    } finally {
-      sending.current = false;
-    }
+    window.location.href = enquiryMailto(answers);
+    setStatus({ kind: 'prepared' });
   };
 
   // Number keys pick an answer on choice questions.
@@ -366,14 +335,16 @@ export function EnquiryFlow({ onSent }: { onSent: () => void }) {
                   onEdit={() => edit('about')}
                 />
               </dl>
-              {status.kind === 'error' && (
-                <div className="connect__failed" role="alert">
-                  <p>{status.message}</p>
-                  {status.offline && (
-                    <p>
-                      You can try again, or write to me directly at <a href={`mailto:${ownerEmail}`}>{ownerEmail}</a>.
-                    </p>
-                  )}
+              {status.kind === 'prepared' && (
+                <div className="connect__prepared" role="status">
+                  <p>Your email app should now be open with your enquiry written out. It isn’t sent until you press Send there.</p>
+                  <p>
+                    Nothing opened? Email <a href={`mailto:${ENQUIRY_EMAIL}`}>{ENQUIRY_EMAIL}</a> and paste in the message below.
+                  </p>
+                  <label className="connect__field">
+                    <span className="c-meta">Your message</span>
+                    <textarea readOnly rows={8} value={enquiryBody(answers)} onFocus={(e) => e.currentTarget.select()} />
+                  </label>
                 </div>
               )}
             </Question>
@@ -387,15 +358,15 @@ export function EnquiryFlow({ onSent }: { onSent: () => void }) {
             {error}
           </p>
         )}
-        <button type="button" className="connect__back" onClick={back} disabled={(at === 0 && !editing) || status.kind === 'sending'}>
+        <button type="button" className="connect__back" onClick={back} disabled={at === 0 && !editing}>
           <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true">
             <path d="M12 6H5V3H3v2H2v1H1v2h1v1h1v2h2V8h7z" fill="currentColor" />
           </svg>
           {editing ? 'Back to review' : 'Back'}
         </button>
         {isReview ? (
-          <button type="button" className="c-block-btn c-block-btn--accent connect__primary" onClick={submit} disabled={status.kind === 'sending'} aria-busy={status.kind === 'sending'}>
-            {status.kind === 'sending' ? 'Sending…' : status.kind === 'error' ? 'Try again' : 'Send project enquiry'}
+          <button type="button" className="c-block-btn c-block-btn--accent connect__primary" onClick={submit}>
+            {status.kind === 'prepared' ? 'Open the email again' : 'Send project enquiry'}
             <span aria-hidden="true" className="c-block-btn__icon">
               →
             </span>
